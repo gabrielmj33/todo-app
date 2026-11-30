@@ -14,6 +14,7 @@ public class Task {
     private String title;
     private boolean completed;
 
+    //getters and setters
     public Long getId() {
         return id;
     }
