@@ -1,4 +1,6 @@
 package com.example.demo;
 
-public class TaskRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public class TaskRepository extends JpaRepository<Task, Long> {
 }
