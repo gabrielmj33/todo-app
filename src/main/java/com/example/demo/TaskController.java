@@ -29,6 +29,17 @@ public class TaskController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Task> update(@PathVariable Long id, @RequestBody Task data) {
+        return repository.findById(id)
+                .map(task -> {
+                    task.setTitle(data.getTitle());
+                    task.setCompleted(data.isCompleted());
+                    return ResponseEntity.ok(repository.save(task));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @PostMapping
     public Task create(@RequestBody Task task) {
         task.setId(null);
