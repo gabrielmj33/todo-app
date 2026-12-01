@@ -23,8 +23,10 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<Task> list() {
-        return repository.findAll();
+    public ResponseEntity<Task> get(@PathVariable Long id) {
+        return repository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
