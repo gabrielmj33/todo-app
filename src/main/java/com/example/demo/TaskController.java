@@ -22,7 +22,7 @@ public class TaskController {
         this.repository = repository;
     }
 
-    @GetMapping
+    @GetMapping("/{id}")
     public ResponseEntity<Task> get(@PathVariable Long id) {
         return repository.findById(id)
                 .map(ResponseEntity::ok)
