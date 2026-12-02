@@ -27,6 +27,70 @@
         const list = document.getElementById('list');
         const form = document.getElementById('form');
         const titleInput = document.getElementById('title');
+
+        async function loadTasks() {
+            const response = await fetch(API);
+            const tasks = await response.json();
+            list.innerHTML = '';
+            tasks.forEach(task => list.appendChild(createItem(task)));
+        }
+
+        function createItem(task) {
+            const li = document.createElement('li');
+            if (task.completed) li.classList.add('done');
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = task.completed;
+            checkbox.addEventListener('change', () =>
+                updateTask(task.id, { title: task.title, completed: checkbox.checked }));
+
+            const span = document.createElement('span');
+            span.textContent = task.title;
+
+            const editButton = document.createElement('button');
+            editButton.textContent = 'Editar';
+            editButton.addEventListener('click', () => {
+                const newTitle = prompt('Novo título:', task.title);
+                if (newTitle && newTitle.trim()) {
+                    updateTask(task.id, { title: newTitle.trim(), completed: task.completed });
+                }
+            });
+
+            const deleteButton = document.createElement('button');
+            deleteButton.textContent = 'Excluir';
+            deleteButton.addEventListener('click', () => deleteTask(task.id));
+
+            li.append(checkbox, span, editButton, deleteButton);
+            return li;
+        }
+
+        async function updateTask(id, data) {
+            await fetch(`${API}/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            loadTasks();
+        }
+
+        async function deleteTask(id) {
+            await fetch(`${API}/${id}`, { method: 'DELETE' });
+            loadTasks();
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            await fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: titleInput.value.trim(), completed: false })
+            });
+            titleInput.value = '';
+            loadTasks();
+        });
+
+        loadTasks();
     </script>
 </body>
 </html>
